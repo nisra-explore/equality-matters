@@ -28,7 +28,7 @@ jobs:
             any::V8
 
       - name: Run data portal structure
-        run: Rscript -e 'source("src/r/all-tables-from-portal.R")'
+        run: Rscript -e 'source("create_js/read_all_dataportal_tables_in.R")'
 
       - name: Commit results
         run: |
