@@ -1,0 +1,40 @@
+name: Update Equality Matters Data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9,10,16,17 * * 1-5"
+
+permissions:
+  contents: write
+
+jobs:
+  import-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+
+      - name: Install packages
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::dplyr
+            any::jsonlite
+            any::V8
+
+      - name: Run data portal structure
+        run: Rscript -e 'source("src/r/all-tables-from-portal.R")'
+
+      - name: Commit results
+        run: |
+          git config --local user.email " "
+          git config --local user.name "NISRA-Tech-Lab"
+          git add public/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Data updated"
+          git push origin HEAD
